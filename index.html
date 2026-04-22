@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>発信システム</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #f0f4f8;
+    }
+    #status {
+      font-size: 1.2rem;
+      color: #555;
+      margin-bottom: 20px;
+    }
+    #phone-display {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 30px;
+      min-height: 2.5rem;
+    }
+    #call-btn {
+      display: none;
+      padding: 20px 40px;
+      font-size: 1.5rem;
+      background: #34c759;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+    }
+    #call-btn:active {
+      background: #28a745;
+    }
+  </style>
+</head>
+<body>
+  <div id="status">待機中...</div>
+  <div id="phone-display"></div>
+  <button id="call-btn" onclick="dial()">📞 発信する</button>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBF6XE_vbVmFgJomg8ntYh-ecI4BUOVePE",
+      authDomain: "call-system-e8685.firebaseapp.com",
+      databaseURL: "https://call-system-e8685-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "call-system-e8685",
+      storageBucket: "call-system-e8685.firebasestorage.app",
+      messagingSenderId: "196377103461",
+      appId: "1:196377103461:web:531a45908b9667166eca8c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const callRef = ref(db, "call/phone");
+
+    let currentPhone = null;
+
+    onValue(callRef, (snapshot) => {
+      const phone = snapshot.val();
+      if (phone && phone !== currentPhone) {
+        currentPhone = phone;
+        document.getElementById("status").textContent = "発信リクエストを受信しました";
+        document.getElementById("phone-display").textContent = phone;
+        document.getElementById("call-btn").style.display = "block";
+      }
+    });
+
+    window.dial = function() {
+      if (currentPhone) {
+        window.location.href = "tel:" + currentPhone.replace(/-/g, "");
+        // 発信後にFirebaseのデータをクリア
+        remove(callRef);
+        document.getElementById("status").textContent = "待機中...";
+        document.getElementById("phone-display").textContent = "";
+        document.getElementById("call-btn").style.display = "none";
+        currentPhone = null;
+      }
+    };
+  </script>
+</body>
+</html>
